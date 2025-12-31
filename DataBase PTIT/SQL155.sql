@@ -1,0 +1,4 @@
+SELECT
+    MANHANVIEN AS 'MaNhanVien',
+    (LUONGCOBAN + PHUCAP) AS 'luong'
+FROM NHANVIEN

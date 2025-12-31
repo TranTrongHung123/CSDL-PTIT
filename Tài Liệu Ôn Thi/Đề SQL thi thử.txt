@@ -1,0 +1,697 @@
+Cập nhật Tier cho khách chi tiêu cao nhất trong từng thành phố
+
+Hệ thống bán hàng có 3 bảng:
+
+Bảng: Customer
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| CustID       | INT          |
+| CustomerName | VARCHAR(100) |
+| City         | VARCHAR(50)  |
+| Tier         | VARCHAR(20)  |
++--------------+--------------+
+
+CustID là mã khách hàng, khóa chính, INT, định danh duy nhất từng khách.  
+
+CustomerName là tên đầy đủ của khách hàng.  
+
+City là thành phố nơi khách sinh sống.  
+
+Tier là hạng khách hàng (ví dụ: 'NORMAL', 'VIP', 'TOP_CITY'), dùng để phân loại theo mức độ chi tiêu.  
+
+Mỗi hàng trong bảng này thể hiện thông tin cơ bản và hạng hiện tại của một khách hàng.
+
+
+Bảng: SaleOrder
+
++--------------+----------------+
+| Column Name  | Type           |
++--------------+----------------+
+| OrderID      | INT            |
+| CustID       | INT            |
+| OrderDate    | DATE           |
++--------------+----------------+
+
+OrderID là mã đơn hàng, khóa chính.  
+
+CustID là mã khách hàng đã tạo đơn, khóa ngoại tham chiếu đến CustID trong bảng Customer.  
+
+OrderDate là ngày tạo đơn hàng.  
+
+Mỗi hàng trong bảng này thể hiện một đơn hàng của một khách cụ thể trong một thời điểm nhất định.
+
+
+Bảng: Payment
+
++--------------+----------------+
+| Column Name  | Type           |
++--------------+----------------+
+| PaymentID    | INT            |
+| OrderID      | INT            |
+| Amount       | DECIMAL(10,2)  |
+| Status       | ENUM/VARCHAR   |
++--------------+----------------+
+
+PaymentID là mã thanh toán, khóa chính.  
+
+OrderID là mã đơn hàng được thanh toán, khóa ngoại tham chiếu đến OrderID trong bảng SaleOrder.  
+
+Amount là số tiền thanh toán cho lần Payment đó.  
+
+Status là trạng thái thanh toán, ví dụ: 'PAID', 'PENDING', 'FAILED'.  
+
+Mỗi hàng trong bảng này thể hiện một lần thanh toán của một đơn hàng.
+
+
+Yêu cầu:
+
+Cập nhật cột Tier của bảng Customer thành 'TOP_CITY' cho các khách hàng thỏa mãn:
+
+1. Tổng số tiền thanh toán thành công (Status = 'PAID') của khách đó (tính trên tất cả các đơn hàng của khách) là lớn nhất trong thành phố của họ.
+
+2. Nếu trong một thành phố có nhiều khách hàng cùng đạt tổng chi tiêu PAID cao nhất (bằng nhau), thì tất cả những khách đó đều được gán Tier = 'TOP_CITY'.
+
+
+óa khách hàng lưu trữ có lịch sử mua hàng quá ít
+
+Hệ thống bán hàng có 3 bảng:
+
+Bảng: Customer
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| CustID       | INT          |
+| CustomerName | VARCHAR(100) |
+| City         | VARCHAR(50)  |
++--------------+--------------+
+
+CustID là mã khách hàng, khóa chính, định danh duy nhất từng khách.
+
+CustomerName là tên đầy đủ của khách hàng.
+
+City là thành phố nơi khách hàng sinh sống.
+
+Mỗi hàng trong bảng này thể hiện thông tin cơ bản của một khách hàng.
+
+
+Bảng: SaleOrder
+
++--------------+----------------+
+| Column Name  | Type           |
++--------------+----------------+
+| OrderID      | INT            |
+| CustID       | INT            |
+| OrderDate    | DATE           |
+| TotalAmount  | DECIMAL(10,2)  |
++--------------+----------------+
+
+OrderID là mã đơn hàng, khóa chính.
+
+CustID là mã khách đã tạo đơn, khóa ngoại tham chiếu đến CustID trong bảng Customer.
+
+OrderDate là ngày tạo đơn hàng.
+
+TotalAmount là tổng tiền của đơn hàng.
+
+Mỗi hàng trong bảng này thể hiện một đơn hàng cụ thể của khách.
+
+
+Bảng: CustomerArchive
+
++--------------+----------------+
+| Column Name  | Type           |
++--------------+----------------+
+| ArchiveID    | INT            |
+| CustID       | INT            |
+| ArchivedAt   | DATE           |
++--------------+----------------+
+
+ArchiveID là mã bản ghi lưu trữ, khóa chính.
+
+CustID là mã khách hàng được lưu trữ, khóa ngoại tham chiếu đến CustID trong bảng Customer.
+
+ArchivedAt là ngày ghi nhận việc đưa khách hàng vào danh sách lưu trữ.
+
+Mỗi hàng trong bảng này thể hiện một khách hàng đã được đưa vào diện “lưu trữ”.
+
+
+Yêu cầu:
+
+Xóa khỏi bảng CustomerArchive những dòng lưu trữ thỏa đồng thời các điều kiện sau:
+
+1. Tổng tiền các đơn hàng của khách đó trước ngày 2024-01-01 nhỏ hơn 500.
+
+2. Không tồn tại bất kỳ đơn hàng nào của khách đó có ngày OrderDate từ 2024-01-01 trở đi (tức là khách không còn giao dịch mới từ năm 2024 trở về sau).
+
+
+Thêm cựu sinh viên vào bảng ALUMNI
+
+Bảng: STUDENT
+
++-------------+----------------+
+| Column Name | Type           |
++-------------+----------------+
+| SID         | int            |
+| FullName    | varchar(100)   |
+| Graduated   | tinyint(1)     |
++-------------+----------------+
+
+SID là mã sinh viên, khóa chính duy nhất cho mỗi sinh viên.
+
+FullName là họ tên đầy đủ của sinh viên, bắt buộc phải có.
+
+Graduated là cờ cho biết sinh viên đã tốt nghiệp hay chưa, 1 là đã tốt nghiệp, 0 là chưa.
+
+Mỗi hàng trong bảng này thể hiện một sinh viên cùng với mã số, họ tên và trạng thái tốt nghiệp của họ.
+
+
+Bảng: ALUMNI
+
++-------------+----------------+
+| Column Name | Type           |
++-------------+----------------+
+| SID         | int            |
+| FullName    | varchar(100)   |
++-------------+----------------+
+
+SID là mã sinh viên, khóa chính trong bảng cựu sinh viên.
+
+FullName là họ tên của cựu sinh viên, không được để trống.
+
+Mỗi hàng trong bảng này thể hiện một cựu sinh viên đã tốt nghiệp được ghi nhận lại từ bảng STUDENT.
+
+
+Yêu cầu:
+
+Thêm vào bảng ALUMNI tất cả các sinh viên trong STUDENT có Graduated = 1.
+
+
+
+Supplier cung cấp nhiều sản phẩm Electronics
+
+Hệ thống quản lý cung ứng có 4 bảng sau:
+
+Bảng: Category
+
++----------+--------------+
+| Cột      | Kiểu dữ liệu |
++----------+--------------+
+| CatID    | INT          |
+| CatName  | VARCHAR(100) |
++----------+--------------+
+
+CatID là mã danh mục, khóa chính, định danh duy nhất cho từng loại hàng.
+
+CatName là tên danh mục, ví dụ: 'Electronics', 'Furniture', 'Books',...
+
+
+Bảng: Product
+
++----------+----------------+
+| Cột      | Kiểu dữ liệu   |
++----------+----------------+
+| PID      | INT            |
+| Title    | VARCHAR(100)   |
+| Price    | DECIMAL(10,2)  |
+| CatID    | INT            |
++----------+----------------+
+
+PID là mã sản phẩm, khóa chính.
+
+Title là tên sản phẩm.
+
+Price là đơn giá sản phẩm.
+
+CatID là mã danh mục, khóa ngoại tham chiếu đến CatID trong bảng Category.
+
+Mỗi hàng trong bảng Product thể hiện một sản phẩm thuộc một danh mục nào đó.
+
+
+Bảng: Supplier
+
++----------+----------------+
+| Cột      | Kiểu dữ liệu   |
++----------+----------------+
+| SID      | INT            |
+| SName    | VARCHAR(100)   |
++----------+----------------+
+
+SID là mã nhà cung cấp, khóa chính.
+
+SName là tên nhà cung cấp.
+
+Mỗi hàng trong bảng Supplier thể hiện một nhà cung cấp cụ thể.
+
+
+Bảng: Supply
+
++----------+----------------+
+| Cột      | Kiểu dữ liệu   |
++----------+----------------+
+| SID      | INT            |
+| PID      | INT            |
+| Price    | DECIMAL(10,2)  |
++----------+----------------+
+
+SID là mã nhà cung cấp, khóa ngoại tham chiếu đến SID trong bảng Supplier.
+
+PID là mã sản phẩm, khóa ngoại tham chiếu đến PID trong bảng Product.
+
+Price là đơn giá mà nhà cung cấp cung cấp sản phẩm đó.
+
+Khóa chính của bảng Supply là (SID, PID).
+
+Mỗi hàng thể hiện một quan hệ “supplier cung cấp một sản phẩm với một đơn giá cụ thể”.
+
+
+Yêu cầu:
+
+Tìm các nhà cung cấp (SID, SName) cung cấp **ít nhất 2 sản phẩm** thuộc CATEGORY có tên Electronics.
+
+
+Ví dụ:
+
+Category
+
++-------+-------------+
+| CatID | CatName     |
++-------+-------------+
+| 10    | Electronics |
+| 21    | Furniture   |
++-------+-------------+
+
+Product
+
++-----+------------------+--------+-------+
+| PID | Title            | Price  | CatID |
++-----+------------------+--------+-------+
+| 1   | TV               | 500.00 | 10    |
+| 2   | Laptop           | 900.00 | 10    |
+| 3   | Sofa             | 300.00 | 21    |
++-----+------------------+--------+-------+
+
+Supplier
+
++-----+----------------+
+| SID | SName          |
++-----+----------------+
+| 100 | Tech Shop      |
+| 200 | Home Store     |
++-----+----------------+
+
+Supply
+
++-----+-----+--------+
+| SID | PID | Price  |
++-----+-----+--------+
+| 100 | 1   | 480.00 |
+| 100 | 2   | 880.00 |
+| 200 | 3   | 290.00 |
++-----+-----+--------+
+
+
+Kết quả mong muốn:
+
++-----+----------+
+| SID | SName    |
++-----+----------+
+| 100 | Tech Shop|
++-----+----------+
+
+
+
+
+Đếm số dòng hàng của từng đơn
+
+Hệ thống bán hàng có 3 bảng sau:
+
+Bảng: Customer
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| CustID       | INT          |
+| CustomerName | VARCHAR(100) |
++--------------+--------------+
+
+CustID là mã khách hàng, khóa chính, định danh duy nhất từng khách.
+
+CustomerName là tên đầy đủ của khách hàng, không được để trống.
+
+Mỗi hàng trong bảng này thể hiện một khách hàng cụ thể.
+
+
+Bảng: SaleOrder
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| OrderID      | INT          |
+| CustID       | INT          |
+| OrderDate    | DATE         |
++--------------+--------------+
+
+OrderID là mã đơn hàng, khóa chính của bảng.
+
+CustID là mã khách đã tạo đơn, tham chiếu tới CustID trong bảng Customer.
+
+OrderDate là ngày tạo đơn hàng.
+
+Mỗi hàng trong bảng này thể hiện một đơn hàng của một khách hàng.
+
+
+Bảng: OrderItem
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| OrderID      | INT          |
+| PID          | INT          |
+| Qty          | INT          |
++--------------+--------------+
+
+OrderID là mã đơn hàng mà dòng hàng này thuộc về, khóa ngoại tham chiếu đến OrderID trong bảng SaleOrder.
+
+PID là mã sản phẩm trong dòng hàng.
+
+Qty là số lượng sản phẩm trong dòng đó.
+
+Khóa chính của bảng là (OrderID, PID).
+
+Mỗi hàng trong bảng này thể hiện một dòng chi tiết hàng hóa của một đơn hàng.
+
+
+Yêu cầu:
+
+Liệt kê (OrderID, CustomerName, TotalLines) cho các đơn hàng có từ 2 dòng hàng trở lên.  
+
+TotalLines là số lượng dòng trong bảng OrderItem ứng với mỗi OrderID.
+
+Sắp xếp theo OrderID.
+
+
+Ví dụ:
+
+Bảng Customer
+
++--------+--------------+
+| CustID | CustomerName |
++--------+--------------+
+| 1      | Alice        |
+| 2      | Bob          |
+| 3      | Charlie      |
++--------+--------------+
+
+Bảng SaleOrder
+
++---------+--------+------------+
+| OrderID | CustID | OrderDate  |
++---------+--------+------------+
+| 101     | 1      | 2024-01-10 |
+| 102     | 1      | 2024-01-11 |
+| 103     | 2      | 2024-01-12 |
++---------+--------+------------+
+
+Bảng OrderItem
+
++---------+------+-----+
+| OrderID | PID  | Qty |
++---------+------+-----+
+| 101     | 1    | 2   |
+| 101     | 2    | 1   |
+| 102     | 3    | 5   |
+| 103     | 4    | 1   |
+| 103     | 5    | 2   |
+| 103     | 6    | 1   |
++---------+------+-----+
+
+Giải thích:
+
+- Đơn 101 có 2 dòng hàng → lấy.
+
+- Đơn 102 có 1 dòng hàng → bỏ.
+
+- Đơn 103 có 3 dòng hàng → lấy.
+
+
+Kết quả mong muốn:
+
++---------+--------------+------------+
+| OrderID | CustomerName | TotalLines |
++---------+--------------+------------+
+| 101     | Alice        | 2          |
+| 103     | Bob          | 3          |
++---------+--------------+------------+
+
+
+
+Chỉnh sửa thông tin bảng điểm khách hàng
+
+rong cơ sở dữ liệu hiện tại, bảng LoyaltyPoints đang được tạo như sau:
+
+CREATE TABLE LoyaltyPoints (
+    record_id INT,
+    customer_id VARCHAR(50),
+    points INT,
+    type VARCHAR(20),
+    created_at VARCHAR(50),
+    expired_at VARCHAR(50),
+    note_temp VARCHAR(255)
+);
+
+Tuy nhiên, thiết kế bảng trên còn chưa hợp lý:
+
+record_id
+
+    Mới chỉ là INT bình thường.
+    Đây là mã định danh duy nhất cho mỗi giao dịch điểm.
+    Cần dùng để phân biệt từng dòng dữ liệu, không được để trống và tăng tự động khi thêm bản ghi.
+    Nên được sử dụng làm khóa chính của bảng.
+
+customer_id
+
+    Đang là VARCHAR(50) nhưng hệ thống lưu mã khách hàng dưới dạng số nguyên.
+    Cần chuyển sang kiểu phù hợp với mã số khách hàng.
+    Không được để trống vì mọi giao dịch điểm đều phải gắn với một khách hàng cụ thể.
+
+points
+
+    Đang là INT, trong khi số điểm có thể cần lưu chính xác hơn (ví dụ quy đổi từ tiền sang điểm, có thể cần phần thập phân).
+    Cần chuyển sang kiểu số thực DECIMAL(10,2).
+    Không được để trống, nếu chưa có dữ liệu thì mặc định là 0.
+
+type
+
+    Đang là VARCHAR(20) tự do, dễ nhập sai.
+    Hệ thống chỉ quy ước 3 loại giao dịch điểm:
+    'EARN' (cộng điểm)
+    'REDEEM' (trừ điểm do đổi quà / giảm giá)
+    'ADJUST' (điều chỉnh thủ công)
+    Cần giới hạn giá trị theo ba loại trên, không được để trống, mặc định là 'EARN'.
+
+created_at
+
+    Đang là VARCHAR(50) nhưng đây là thời điểm phát sinh giao dịch điểm.
+    Cần dùng kiểu ngày giờ phù hợp, với giá trị mặc định là thời điểm hiện tại khi thêm bản ghi.
+
+expired_at
+
+    Đang là VARCHAR(50) trong khi đây là ngày hết hạn điểm.
+    Cần chuyển sang kiểu ngày tháng thích hợp.
+    Có thể để trống nếu giao dịch không có ngày hết hạn.
+
+Thêm cột mới: status
+
+    Cần thêm cột để thể hiện trạng thái của bản ghi điểm:
+    'ACTIVE' (điểm còn hiệu lực)
+    'EXPIRED' (điểm đã hết hạn)
+    'CANCELLED' (giao dịch bị hủy)
+    Cột này phải không được để trống, giá trị mặc định là 'ACTIVE'.
+
+note_temp
+
+    Là cột ghi chú tạm dùng trong quá trình xử lý dữ liệu.
+    Hiện tại không còn sử dụng nữa, nên cần xóa khỏi bảng.
+
+
+Yêu cầu: Dùng các câu lệnh SQL để thực hiện tất cả các thay đổi đã mô tả ở trên.
+
+
+Chỉnh sửa thông tin giao hàng
+
+Trong cơ sở dữ liệu hiện tại, bảng DeliveryOrders đang được tạo như sau:
+
+CREATE TABLE DeliveryOrders (
+    order_item_id INT,
+    order_id VARCHAR(50),
+    customer_phone VARCHAR(50),
+    address VARCHAR(255),
+    shipping_method VARCHAR(50),
+    shipping_fee INT,
+    cod_amount INT,
+    delivery_status VARCHAR(20),
+    created_text VARCHAR(50),
+    temp_note VARCHAR(255)
+);
+
+Thiết kế trên còn nhiều vấn đề:
+
+order_item_id
+
+    Mới chỉ là INT bình thường.
+    Đây là mã chi tiết hàng giao trong từng đơn, dùng để phân biệt từng dòng dữ liệu.
+    Cần được sử dụng để định danh duy nhất, không được để trống và tự tăng khi thêm bản ghi mới.
+    Nên được dùng làm khóa chính của bảng.
+
+order_id
+
+    Đang là VARCHAR(50) nhưng không có ràng buộc gì.
+    Mã đơn hàng là thông tin bắt buộc, nên cột này không được để trống.
+
+customer_phone
+
+    Đang là VARCHAR(50) nhưng có thể nhập thiếu hoặc để trống.
+    Số điện thoại nhận hàng là bắt buộc, cần không được để trống; độ dài chuỗi thu gọn xuống 20 cho hợp lý.
+
+address
+
+    Đang là VARCHAR(255) cho phép để trống.
+    Địa chỉ giao hàng là thông tin quan trọng, nên cột này cần không được để trống.
+
+shipping_method
+
+    Đang là VARCHAR(50) tự do, dễ nhập sai.
+    Hệ thống chỉ hỗ trợ 3 phương thức giao hàng:
+    'STANDARD' (giao thường)
+    'EXPRESS' (giao nhanh)
+    'SAME_DAY' (giao trong ngày)
+    Cần giới hạn giá trị theo 3 lựa chọn trên, không được để trống, mặc định là 'STANDARD'.
+
+shipping_fee
+
+    Đang là INT, trong khi phí vận chuyển có thể cần phần thập phân.
+    Cần chuyển sang kiểu số thực với tối đa 10 chữ số, trong đó 2 chữ số sau dấu phẩy thập phân, không được để trống, giá trị mặc định là 0.
+
+cod_amount
+
+    Đang là INT, cũng có thể cần phần thập phân nếu có quy đổi tỷ giá.
+    Nên chuyển sang kiểu số thực với tối đa 10 chữ số, trong đó 2 chữ số sau dấu phẩy thập phân, không được để trống, giá trị mặc định là 0.
+
+delivery_status
+
+    Đang là VARCHAR(20) tự do.
+    Hệ thống chỉ dùng các trạng thái sau cho quá trình giao hàng:
+    'PENDING' (chờ xử lý)
+    'SHIPPING' (đang giao)
+    'DELIVERED' (đã giao thành công)
+    'RETURNED' (bị hoàn về)
+    'CANCELLED' (đã hủy)
+    Cần giới hạn theo các trạng thái trên, không được để trống, mặc định là 'PENDING'.
+
+created_text
+
+    Đang là VARCHAR(50) nhưng đây là thời điểm tạo bản ghi giao hàng.
+    Cần dùng kiểu ngày giờ phù hợp, với giá trị mặc định là thời điểm hiện tại khi thêm dữ liệu.
+
+Thêm cột mới: updated_at
+
+    Cần thêm cột để lưu thời điểm cập nhật gần nhất của bản ghi giao hàng.
+    Kiểu ngày giờ, có thể để trống nếu chưa từng cập nhật.
+
+temp_note
+
+    Là cột ghi chú tạm trong quá trình nhập liệu.
+    Hiện tại không còn sử dụng nữa, nên cần xóa khỏi bảng.
+
+
+Yêu cầu:
+
+Dùng các câu lệnh SQL để thực hiện tất cả các thay đổi đã mô tả ở trên
+
+
+
+Liệt kê đơn hàng theo thành phố
+
+Hệ thống bán hàng có 2 bảng:
+
+Bảng: Customer
+
++--------------+--------------+
+| Column Name  | Type         |
++--------------+--------------+
+| CustID       | INT          |
+| CustomerName | VARCHAR(100) |
+| City         | VARCHAR(50)  |
++--------------+--------------+
+
+CustID là mã khách hàng, khóa chính, dùng để định danh từng khách.  
+
+CustomerName là tên đầy đủ của khách hàng.  
+
+City là thành phố nơi khách hàng sinh sống.  
+
+Mỗi hàng trong bảng này thể hiện thông tin một khách hàng cụ thể.
+
+
+Bảng: SaleOrder
+
++--------------+----------------+
+| Column Name  | Type           |
++--------------+----------------+
+| OrderID      | INT            |
+| CustID       | INT            |
+| OrderDate    | DATE           |
+| TotalAmount  | DECIMAL(10,2)  |
++--------------+----------------+
+
+OrderID là mã đơn hàng, khóa chính, định danh từng đơn.  
+
+CustID là mã khách hàng, khóa ngoại tham chiếu đến CustID trong bảng Customer.  
+
+OrderDate là ngày tạo đơn hàng.  
+
+TotalAmount là tổng số tiền của đơn hàng.  
+
+Mỗi hàng trong bảng này thể hiện một đơn hàng do một khách cụ thể tạo ra.
+
+
+Yêu cầu:
+
+Hãy liệt kê danh sách các đơn hàng được tạo bởi khách hàng ở thành phố 'Ha Noi' và có tổng tiền TotalAmount > 500.  
+
+Sắp xếp kết quả tăng dần theo OrderID.
+
+
+Ví dụ:
+
+Customer
+
++--------+-----------------+---------+
+| CustID | CustomerName    | City    |
++--------+-----------------+---------+
+| 1      | Nguyen Van A    | Ha Noi  |
+| 2      | Tran Thi B      | Da Nang |
+| 3      | Le Van C        | Ha Noi  |
++--------+-----------------+---------+
+
+SaleOrder
+
++---------+--------+------------+-------------+
+| OrderID | CustID | OrderDate  | TotalAmount |
++---------+--------+------------+-------------+
+| 10      | 1      | 2024-01-01 | 300.00      |
+| 11      | 2      | 2024-01-02 | 800.00      |
+| 12      | 3      | 2024-01-03 | 750.00      |
++---------+--------+------------+-------------+
+
+Kết quả mong muốn:
+
++---------+-----------------+------------+-------------+
+| OrderID | CustomerName    | OrderDate  | TotalAmount |
++---------+-----------------+------------+-------------+
+| 12      | Le Van C        | 2024-01-03 | 750.00      |
++---------+-----------------+------------+-------------+
+
